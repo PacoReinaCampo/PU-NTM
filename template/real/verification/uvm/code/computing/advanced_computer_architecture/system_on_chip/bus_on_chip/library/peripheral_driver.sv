@@ -1,9 +1,11 @@
+// Translate transaction fields into interface activity.
 class peripheral_driver extends uvm_driver #(peripheral_sequence_item);
   // Utility declaration
   `uvm_component_utils(peripheral_driver)
 
   // Constructor
-  function new(string name = "peripheral_driver", uvm_component parent = null);
+  function new(input string name = "peripheral_driver",  // Instance name in the verification hierarchy.
+               input uvm_component parent = null);
     super.new(name, parent);
   endfunction
 
@@ -11,7 +13,9 @@ class peripheral_driver extends uvm_driver #(peripheral_sequence_item);
   virtual design_if vif;
 
   // Build phase
-  virtual function void build_phase(uvm_phase phase);
+  virtual function void build_phase(
+  // UVM phase associated with this callback.
+                                    uvm_phase phase);
     super.build_phase(phase);
     if (!uvm_config_db#(virtual design_if)::get(this, "", "design_if", vif)) begin
       `uvm_fatal("DRIVER", "Could not get vif")

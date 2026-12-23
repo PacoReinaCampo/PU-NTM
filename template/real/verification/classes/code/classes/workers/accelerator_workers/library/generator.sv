@@ -1,10 +1,13 @@
 `include "switch_item.sv"
 
+// Generate transaction objects for the driver.
 class generator;
+  // Mailboxes used to exchange transactions between components.
   mailbox drv_mbx;
   event   drv_done;
   int     num       = 20;
 
+  // Sequence item used for this transfer.
   switch_item item;
 
   task run();

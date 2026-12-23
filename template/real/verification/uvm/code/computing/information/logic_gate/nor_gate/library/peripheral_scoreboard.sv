@@ -1,21 +1,28 @@
+// Check sampled responses against the transaction expectations.
 class peripheral_scoreboard extends uvm_scoreboard;
   // Utility declaration
   `uvm_component_utils(peripheral_scoreboard)
 
   // Constructor
-  function new(string name = "peripheral_scoreboard", uvm_component parent = null);
+  function new(input string name = "peripheral_scoreboard",  // Instance name in the verification hierarchy.
+               input uvm_component parent = null);
     super.new(name, parent);
   endfunction
 
-  bit                                                                         [3:0] ref_pattern;
-  bit                                                                         [3:0] act_pattern;
+  // Working values for ref pattern.
+  bit [3:0] ref_pattern;
+  bit [3:0] act_pattern;
 
-  bit                                                                               exp_out;
+  // Output data for the EXP channel.
+  bit exp_out;
 
-  uvm_analysis_imp #(peripheral_sequence_item, peripheral_scoreboard)               m_analysis_imp;
+  // Local storage for m analysis imp.
+  uvm_analysis_imp #(peripheral_sequence_item, peripheral_scoreboard) m_analysis_imp;
 
   // Build phase
-  virtual function void build_phase(uvm_phase phase);
+  virtual function void build_phase(  // Set up component resources during the UVM build phase.
+    // UVM phase associated with this callback.
+    uvm_phase phase);
     super.build_phase(phase);
 
     m_analysis_imp = new("m_analysis_imp", this);
@@ -24,13 +31,16 @@ class peripheral_scoreboard extends uvm_scoreboard;
     end
   endfunction
 
-  virtual function write(peripheral_sequence_item item);
+  virtual function write(  // Consume the transaction delivered to the analysis port.
+    // Sequence item used for this transfer.
+    peripheral_sequence_item item);
     act_pattern = act_pattern << 1 | item.in;
 
-    `uvm_info("SCOREBOARD", $sformatf("in=%0d out=%0d ref=0b%0b act=0b%0b", item.in, item.out, ref_pattern, act_pattern), UVM_LOW)
+    `uvm_info("SCOREBOARD", $sformatf("in=%0d out=%0d ref=0b%0b act=0b%0b", item.in, item.out, ref_pattern, act_pattern
+              ), UVM_LOW)
 
     // Always check that expected out value is the actual observed value
-    // Since it takes 1 clock for out to be updated after pattern match, 
+    // Since it takes 1 clock for out to be updated after pattern match,
     // do the check first and then update exp_out value
     if (item.out != exp_out) begin
       `uvm_error("SCOREBOARD", $sformatf("ERROR ! out=%0d exp=%0d", item.out, exp_out))

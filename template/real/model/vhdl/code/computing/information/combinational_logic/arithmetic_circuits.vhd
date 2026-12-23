@@ -39,45 +39,53 @@
 --   Paco Reina Campo <pacoreinacampo@queenfield.tech>
 
 library ieee;
-use ieee.std_logic_1164.all;
-use ieee.numeric_std.all;
+  use ieee.std_logic_1164.all;
+  use ieee.numeric_std.all;
+  use work.computing_pkg.all;
 
-use work.computing_pkg.all;
+-- Implement the arithmetic circuits interface.
 
 entity arithmetic_circuits is
   generic (
+    -- Data and control widths in bits.
     DATA_SIZE    : integer := 64;
     CONTROL_SIZE : integer := 64
-    );
+  );
   port (
     -- GLOBAL
-    CLK : in std_logic;
-    RST : in std_logic;
+    -- Clock and reset for the arithmetic circuits.
+    clk : in    std_logic;
+    rst : in    std_logic;
 
     -- CONTROL
-    OPERATION : in std_logic_vector(1 downto 0);
+    -- Operation selector for the arithmetic circuits.
+    operation : in    std_logic_vector(1 downto 0);
 
     -- DATA
-    DATA_A_IN : in std_logic_vector(DATA_SIZE-1 downto 0);
-    DATA_B_IN : in std_logic_vector(DATA_SIZE-1 downto 0);
+    -- Input operands for the arithmetic circuits.
+    data_a_in : in    std_logic_vector(DATA_SIZE - 1 downto 0);
+    data_b_in : in    std_logic_vector(DATA_SIZE - 1 downto 0);
 
-    DATA_OUT : out std_logic_vector(DATA_SIZE-1 downto 0)
-    );
-end entity;
+    -- Result from the arithmetic circuits.
+    data_out : out   std_logic_vector(DATA_SIZE - 1 downto 0)
+  );
+end entity arithmetic_circuits;
+
+-- Internal datapath and control for the arithmetic circuits.
 
 architecture arithmetic_circuits_architecture of arithmetic_circuits is
 
-  ------------------------------------------------------------------------------
-  -- Types
-  ------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+-- Types
+------------------------------------------------------------------------------
 
-  ------------------------------------------------------------------------------
-  -- Constants
-  ------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+-- Constants
+------------------------------------------------------------------------------
 
-  ------------------------------------------------------------------------------
-  -- Signals
-  ------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+-- Signals
+------------------------------------------------------------------------------
 
 begin
 
@@ -88,31 +96,46 @@ begin
   -- DATA_OUT = DATA_A_IN ± DATA_B_IN
 
   -- CONTROL
-  ctrl_fsm : process(CLK, RST)
+  -- Sequence the arithmetic circuits operations.
+  p_control : process (clk, rst)
   begin
-    if (RST = '0') then
+
+    if (rst = '0') then
       -- Data Outputs
-      DATA_OUT <= ZERO_DATA;
-    elsif (rising_edge(CLK)) then
+      data_out <= ZERO_DATA;
+    elsif (rising_edge(clk)) then
 
-      case OPERATION is
-        when "00" =>                    -- STEP 0
+      case operation is
+
+        when "00" => -- STEP 0
+
           -- Control Outputs
-          DATA_OUT <= std_logic_vector(signed(DATA_A_IN) + signed(DATA_B_IN));
-        when "01" =>                    -- STEP 1
-          -- Data Outputs
-          DATA_OUT <= std_logic_vector(signed(DATA_A_IN) - signed(DATA_B_IN));
-        when "10" =>                    -- STEP 2
-          -- Data Outputs
-          DATA_OUT <= std_logic_vector(signed(DATA_A_IN) * signed(DATA_B_IN));
-        when "11" =>                    -- STEP 3
-          -- Data Outputs
-          DATA_OUT <= std_logic_vector(signed(DATA_A_IN) / signed(DATA_B_IN));
-        when others =>
-          -- FSM Control
-          DATA_OUT <= ZERO_DATA;
-      end case;
-    end if;
-  end process;
+          data_out <= std_logic_vector(signed(data_a_in) + signed(data_b_in));
 
-end architecture;
+        when "01" => -- STEP 1
+
+          -- Data Outputs
+          data_out <= std_logic_vector(signed(data_a_in) - signed(data_b_in));
+
+        when "10" => -- STEP 2
+
+          -- Data Outputs
+          data_out <= std_logic_vector(signed(data_a_in) * signed(data_b_in));
+
+        when "11" => -- STEP 3
+
+          -- Data Outputs
+          data_out <= std_logic_vector(signed(data_a_in) / signed(data_b_in));
+
+        when others =>
+
+          -- FSM Control
+          data_out <= ZERO_DATA;
+
+      end case;
+
+    end if;
+
+  end process p_control;
+
+end architecture arithmetic_circuits_architecture;

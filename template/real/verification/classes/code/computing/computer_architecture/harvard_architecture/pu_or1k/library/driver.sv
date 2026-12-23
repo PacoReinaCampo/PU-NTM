@@ -1,16 +1,20 @@
+// Translate transaction fields into interface activity.
 class driver;
+  // Virtual interface for access to the design signals.
   virtual switch_if vif;
   event             drv_done;
   mailbox           drv_mbx;
 
+  // Execute the component activity for the test.
   task run();
     $display("T=%0t [Driver] starting ...", $time);
     @(posedge vif.clk);
 
-    // Try to get a new transaction every time and then assign 
-    // packet contents to the interface. But do this only if the 
+    // Try to get a new transaction every time and then assign
+    // packet contents to the interface. But do this only if the
     // design is ready to accept new transactions
     forever begin
+      // Sequence item used for this transfer.
       switch_item item;
 
       $display("T=%0t [Driver] waiting for item ...", $time);

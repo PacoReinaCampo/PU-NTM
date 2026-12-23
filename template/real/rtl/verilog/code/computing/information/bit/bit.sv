@@ -37,44 +37,29 @@
 // Author(s):
 //   Paco Reina Campo <pacoreinacampo@queenfield.tech>
 
+// Sample DATA_IN on rising CLK or RST edges. A low RST selects zero at the sampling event.
 module bit_gate (
   // GLOBAL
-  input CLK,
-  input RST,
+  // Clock and reset for the bit gate.
+  input clk,
+  input rst,
 
   // DATA
-  input DATA_IN,
+  // Input data for the current operation.
+  input data_in,
 
-  output reg DATA_OUT
+  // Result from the bit gate.
+  output reg data_out
 );
 
-  //////////////////////////////////////////////////////////////////////////////
-  // Types
-  //////////////////////////////////////////////////////////////////////////////
-
-  //////////////////////////////////////////////////////////////////////////////
-  // Constants
-  //////////////////////////////////////////////////////////////////////////////
-
-  //////////////////////////////////////////////////////////////////////////////
-  // Signals
-  //////////////////////////////////////////////////////////////////////////////
-
-  //////////////////////////////////////////////////////////////////////////////
-  // Body
-  //////////////////////////////////////////////////////////////////////////////
-
-  // DATA_OUT = DATA_IN
-
-  // CONTROL
-  always @(posedge CLK or posedge RST) begin
-    if(RST == 1'b0) begin
+  // Sequence the bit gate operations.
+  always @(posedge clk or posedge rst) begin : p_control
+    if (rst == 1'b0) begin
       // Data Outputs
-      DATA_OUT <= 1'b0;
-    end
-    else begin
+      data_out <= 1'b0;
+    end else begin
       // Data Outputs
-      DATA_OUT <= DATA_IN;
+      data_out <= data_in;
     end
   end
 

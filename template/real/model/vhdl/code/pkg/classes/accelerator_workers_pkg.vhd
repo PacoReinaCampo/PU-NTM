@@ -39,9 +39,10 @@
 --   Paco Reina Campo <pacoreinacampo@queenfield.tech>
 
 library ieee;
-use ieee.std_logic_1164.all;
-use ieee.numeric_std.all;
+  use ieee.std_logic_1164.all;
+  use ieee.numeric_std.all;
 
+-- Share workers declarations across the design units.
 package accelerator_workers_pkg is
 
   ------------------------------------------------------------------------------
@@ -55,23 +56,27 @@ package accelerator_workers_pkg is
   -- SCALAR
   component accelerator_workers_rational is
     generic (
+      -- Data and control widths in bits.
       DATA_SIZE    : integer := 64;
       CONTROL_SIZE : integer := 64
-      );
+    );
     port (
       -- GLOBAL
-      CLK : in std_logic;
-      RST : in std_logic;
+      -- Clock and reset for the workers rational.
+      clk : in    std_logic;
+      rst : in    std_logic;
 
       -- CONTROL
-      START : in  std_logic;
-      READY : out std_logic;
+      -- Request and completion handshake for the workers rational.
+      start : in    std_logic;
+      ready : out   std_logic;
 
       -- DATA
-      MODULO_IN : in  std_logic_vector(DATA_SIZE-1 downto 0);
-      DATA_IN   : in  std_logic_vector(DATA_SIZE-1 downto 0);
-      DATA_OUT  : out std_logic_vector(DATA_SIZE-1 downto 0)
-      );
+      -- Interface values for modulo in.
+      modulo_in : in    std_logic_vector(DATA_SIZE - 1 downto 0);
+      data_in   : in    std_logic_vector(DATA_SIZE - 1 downto 0);
+      data_out  : out   std_logic_vector(DATA_SIZE - 1 downto 0)
+    );
   end component;
 
   ------------------------------------------------------------------------------
@@ -81,23 +86,27 @@ package accelerator_workers_pkg is
   -- SCALAR
   component accelerator_workers_spirited is
     generic (
+      -- Data and control widths in bits.
       DATA_SIZE    : integer := 64;
       CONTROL_SIZE : integer := 64
-      );
+    );
     port (
       -- GLOBAL
-      CLK : in std_logic;
-      RST : in std_logic;
+      -- Clock and reset for the workers spirited.
+      clk : in    std_logic;
+      rst : in    std_logic;
 
       -- CONTROL
-      START : in  std_logic;
-      READY : out std_logic;
+      -- Request and completion handshake for the workers spirited.
+      start : in    std_logic;
+      ready : out   std_logic;
 
       -- DATA
-      MODULO_IN : in  std_logic_vector(DATA_SIZE-1 downto 0);
-      DATA_IN   : in  std_logic_vector(DATA_SIZE-1 downto 0);
-      DATA_OUT  : out std_logic_vector(DATA_SIZE-1 downto 0)
-      );
+      -- Interface values for modulo in.
+      modulo_in : in    std_logic_vector(DATA_SIZE - 1 downto 0);
+      data_in   : in    std_logic_vector(DATA_SIZE - 1 downto 0);
+      data_out  : out   std_logic_vector(DATA_SIZE - 1 downto 0)
+    );
   end component;
 
   ------------------------------------------------------------------------------
@@ -107,23 +116,27 @@ package accelerator_workers_pkg is
   -- SCALAR
   component accelerator_workers_appetitive is
     generic (
+      -- Data and control widths in bits.
       DATA_SIZE    : integer := 64;
       CONTROL_SIZE : integer := 64
-      );
+    );
     port (
       -- GLOBAL
-      CLK : in std_logic;
-      RST : in std_logic;
+      -- Clock and reset for the workers appetitive.
+      clk : in    std_logic;
+      rst : in    std_logic;
 
       -- CONTROL
-      START : in  std_logic;
-      READY : out std_logic;
+      -- Request and completion handshake for the workers appetitive.
+      start : in    std_logic;
+      ready : out   std_logic;
 
       -- DATA
-      MODULO_IN : in  std_logic_vector(DATA_SIZE-1 downto 0);
-      DATA_IN   : in  std_logic_vector(DATA_SIZE-1 downto 0);
-      DATA_OUT  : out std_logic_vector(DATA_SIZE-1 downto 0)
-      );
+      -- Interface values for modulo in.
+      modulo_in : in    std_logic_vector(DATA_SIZE - 1 downto 0);
+      data_in   : in    std_logic_vector(DATA_SIZE - 1 downto 0);
+      data_out  : out   std_logic_vector(DATA_SIZE - 1 downto 0)
+    );
   end component;
 
-end accelerator_workers_pkg;
+end package accelerator_workers_pkg;

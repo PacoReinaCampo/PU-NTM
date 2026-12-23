@@ -1,33 +1,42 @@
 `include "switch_if.sv"
 `include "test.sv"
 
+// Drive the test clock and stimulus for the connected design.
 module testbench;
+  // Clock for the testbench.
   reg clk;
 
-  always #10 clk = ~clk;
-  switch_if _if (clk);
+  // Toggle the clock for the simulation.
+  always begin : p_clock
+    #10 clk = ~clk;
+  end
+  // Share the switch signals with the test components.
+  switch_if u_switch_if (clk);
 
-  switch u0 (
+  // Connect the switch to its local interface.
+  switch u_switch (
     .clk   (clk),
-    .rstn  (_if.rstn),
-    .addr  (_if.addr),
-    .data  (_if.data),
-    .vld   (_if.vld),
-    .addr_a(_if.addr_a),
-    .data_a(_if.data_a),
-    .addr_b(_if.addr_b),
-    .data_b(_if.data_b)
+    .rstn  (u_switch_if.rstn),
+    .addr  (u_switch_if.addr),
+    .data  (u_switch_if.data),
+    .vld   (u_switch_if.vld),
+    .addr_a(u_switch_if.addr_a),
+    .data_a(u_switch_if.data_a),
+    .addr_b(u_switch_if.addr_b),
+    .data_b(u_switch_if.data_b)
   );
 
+  // Local storage for t0.
   test t0;
 
-  initial begin
-    {clk, _if.rstn} <= 0;
+  // Apply the input sequence to the test fixture.
+  initial begin : p_stimulus
+    {clk, u_switch_if.rstn} <= 0;
 
     // Apply reset and start stimulus
-    #20 _if.rstn <= 1;
+    #20 u_switch_if.rstn <= 1;
     t0        = new;
-    t0.e0.vif = _if;
+    t0.e0.vif = u_switch_if;
     t0.run();
 
     // Because multiple components and clock are running
@@ -36,7 +45,7 @@ module testbench;
   end
 
   // System tasks to dump VCD waveform file
-  initial begin
+  initial begin : p_dump_waveforms
     $dumpvars;
     $dumpfile("dump.vcd");
   end

@@ -39,40 +39,47 @@
 --   Paco Reina Campo <pacoreinacampo@queenfield.tech>
 
 library ieee;
-use ieee.std_logic_1164.all;
-use ieee.numeric_std.all;
+  use ieee.std_logic_1164.all;
+  use ieee.numeric_std.all;
+  use work.traditional_state_pkg.all;
 
-use work.state_pkg.all;
+-- Sample one input bit per rising edge and clear the output on active-low reset.
 
 entity bit_gate is
   generic (
+    -- Data word width in bits.
     DATA_SIZE : integer := 64
-    );
+  );
   port (
     -- GLOBAL
-    CLK : in std_logic;
-    RST : in std_logic;
+    -- Clock and reset for the bit gate.
+    clk : in    std_logic;
+    rst : in    std_logic;
 
     -- DATA
-    DATA_IN : in std_logic;
+    -- Input data for the current operation.
+    data_in : in    std_logic;
 
-    DATA_OUT : out std_logic
-    );
-end entity;
+    -- Result from the bit gate.
+    data_out : out   std_logic
+  );
+end entity bit_gate;
+
+-- Internal datapath and control for the bit gate.
 
 architecture bit_gate_architecture of bit_gate is
 
-  ------------------------------------------------------------------------------
-  -- Types
-  ------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+-- Types
+------------------------------------------------------------------------------
 
-  ------------------------------------------------------------------------------
-  -- Constants
-  ------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+-- Constants
+------------------------------------------------------------------------------
 
-  ------------------------------------------------------------------------------
-  -- Signals
-  ------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+-- Signals
+------------------------------------------------------------------------------
 
 begin
 
@@ -83,15 +90,18 @@ begin
   -- DATA_OUT = DATA_IN
 
   -- CONTROL
-  ctrl_fsm : process(CLK, RST)
+  -- Sequence the bit gate operations.
+  p_control : process (clk, rst)
   begin
-    if (RST = '0') then
-      -- Data Outputs
-      DATA_OUT <= '0';
-    elsif (rising_edge(CLK)) then
-      -- Data Outputs
-      DATA_OUT <= DATA_IN;
-    end if;
-  end process;
 
-end architecture;
+    if (rst = '0') then
+      -- Data Outputs
+      data_out <= '0';
+    elsif (rising_edge(clk)) then
+      -- Data Outputs
+      data_out <= data_in;
+    end if;
+
+  end process p_control;
+
+end architecture bit_gate_architecture;

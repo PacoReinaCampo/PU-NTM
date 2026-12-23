@@ -39,41 +39,48 @@
 --   Paco Reina Campo <pacoreinacampo@queenfield.tech>
 
 library ieee;
-use ieee.std_logic_1164.all;
-use ieee.numeric_std.all;
+  use ieee.std_logic_1164.all;
+  use ieee.numeric_std.all;
+  use work.computing_pkg.all;
 
-use work.computing_pkg.all;
+-- Evaluate the nand gate on the input bits.
 
 entity nand_gate is
   generic (
+    -- Data word width in bits.
     DATA_SIZE : integer := 64
-    );
+  );
   port (
     -- GLOBAL
-    CLK : in std_logic;
-    RST : in std_logic;
+    -- Clock and reset for the nand gate.
+    clk : in    std_logic;
+    rst : in    std_logic;
 
     -- DATA
-    DATA_A_IN : in std_logic_vector(DATA_SIZE-1 downto 0);
-    DATA_B_IN : in std_logic_vector(DATA_SIZE-1 downto 0);
+    -- Input operands for the nand gate.
+    data_a_in : in    std_logic_vector(DATA_SIZE - 1 downto 0);
+    data_b_in : in    std_logic_vector(DATA_SIZE - 1 downto 0);
 
-    DATA_OUT : out std_logic_vector(DATA_SIZE-1 downto 0)
-    );
-end entity;
+    -- Result from the nand gate.
+    data_out : out   std_logic_vector(DATA_SIZE - 1 downto 0)
+  );
+end entity nand_gate;
+
+-- Internal datapath and control for the nand gate.
 
 architecture nand_gate_architecture of nand_gate is
 
-  ------------------------------------------------------------------------------
-  -- Types
-  ------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+-- Types
+------------------------------------------------------------------------------
 
-  ------------------------------------------------------------------------------
-  -- Constants
-  ------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+-- Constants
+------------------------------------------------------------------------------
 
-  ------------------------------------------------------------------------------
-  -- Signals
-  ------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+-- Signals
+------------------------------------------------------------------------------
 
 begin
 
@@ -84,15 +91,18 @@ begin
   -- DATA_OUT = DATA_A_IN nand DATA_B_IN
 
   -- CONTROL
-  ctrl_fsm : process(CLK, RST)
+  -- Sequence the nand gate operations.
+  p_control : process (clk, rst)
   begin
-    if (RST = '0') then
-      -- Data Outputs
-      DATA_OUT <= ZERO_DATA;
-    elsif (rising_edge(CLK)) then
-      -- Data Outputs
-      DATA_OUT <= DATA_A_IN nand DATA_B_IN;
-    end if;
-  end process;
 
-end architecture;
+    if (rst = '0') then
+      -- Data Outputs
+      data_out <= ZERO_DATA;
+    elsif (rising_edge(clk)) then
+      -- Data Outputs
+      data_out <= data_a_in nand data_b_in;
+    end if;
+
+  end process p_control;
+
+end architecture nand_gate_architecture;

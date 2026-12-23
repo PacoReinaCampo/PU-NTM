@@ -37,22 +37,25 @@
 --------------------------------------------------------------------------------
 
 library ieee;
-use ieee.std_logic_1164.all;
-use ieee.numeric_std.all;
+  use ieee.std_logic_1164.all;
+  use ieee.numeric_std.all;
 
+-- Share a pair of 128-bit input and output vectors between template design units.
 package traditional_state_pkg is
 
   ------------------------------------------------------------------------------
   -- Constants
   ------------------------------------------------------------------------------
 
-  constant DATA_BIT_SIZE integer := 128;
+  -- Reference value for data bit size.
+  constant DATA_BIT_SIZE : integer := 128;
 
   ------------------------------------------------------------------------------
   -- Signals
   ------------------------------------------------------------------------------
 
-  signal data_in  : std_logic_vector(DATA_BIT_SIZE-1 downto 0);;
-  signal data_out : std_logic_vector(DATA_BIT_SIZE-1 downto 0);;
+  -- Input data for the current operation.
+  signal data_in  : std_logic_vector(DATA_BIT_SIZE - 1 downto 0);
+  signal data_out : std_logic_vector(DATA_BIT_SIZE - 1 downto 0);
 
-end traditional_state_pkg;
+end package traditional_state_pkg;

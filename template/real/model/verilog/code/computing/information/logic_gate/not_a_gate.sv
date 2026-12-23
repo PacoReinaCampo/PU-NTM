@@ -37,18 +37,23 @@
 // Author(s):
 //   Paco Reina Campo <pacoreinacampo@queenfield.tech>
 
+// Implement the not a gate interface.
 module not_a_gate #(
+  // Data word width in bits.
   parameter DATA_SIZE = 64
 ) (
   // GLOBAL
-  input CLK,
-  input RST,
+  // Clock and reset for the not a gate.
+  input clk,
+  input rst,
 
   // DATA
-  input [DATA_SIZE-1:0] DATA_A_IN,
-  input [DATA_SIZE-1:0] DATA_B_IN,
+  // Input operands for the not a gate.
+  input [DATA_SIZE-1:0] data_a_in,
+  input [DATA_SIZE-1:0] data_b_in,
 
-  output reg [DATA_SIZE-1:0] DATA_OUT
+  // Result from the not a gate.
+  output reg [DATA_SIZE-1:0] data_out
 );
 
   //////////////////////////////////////////////////////////////////////////////
@@ -59,6 +64,7 @@ module not_a_gate #(
   // Constants
   //////////////////////////////////////////////////////////////////////////////
 
+  // Constant encodings at the configured data width.
   parameter ZERO_DATA = 0;
 
   //////////////////////////////////////////////////////////////////////////////
@@ -72,13 +78,14 @@ module not_a_gate #(
   // DATA_OUT = not DATA_A_IN
 
   // CONTROL
-  always @(posedge CLK or posedge RST) begin
-    if (RST == 1'b0) begin
+  // Sequence the not a gate operations.
+  always @(posedge clk or posedge rst) begin : p_control
+    if (rst == 1'b0) begin
       // Data Outputs
-      DATA_OUT <= ZERO_DATA;
+      data_out <= ZERO_DATA;
     end else begin
       // Data Outputs
-      DATA_OUT <= ~DATA_A_IN;
+      data_out <= ~data_a_in;
     end
   end
 
